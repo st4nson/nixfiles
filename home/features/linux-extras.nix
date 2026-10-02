@@ -1,10 +1,9 @@
 { pkgs, llm-agents, ... }:
 
-# Linux CLI extras.
+# Linux host extras.
 #
-# Imported only by Linux hosts. Hardware introspection, password
-# utilities, X11 clipboard glue. No GUI apps, no window manager —
-# add features/linux-gui.nix or similar later if needed.
+# Imported only by Linux hosts. CLI tools, GUI apps, hardware
+# introspection, password utilities, clipboard glue.
 
 {
   home.packages = with pkgs; [
@@ -14,10 +13,10 @@
     heroic
     keepassxc
     libreoffice
-    llm-agents.packages.x86_64-linux.claude-code
-    llm-agents.packages.x86_64-linux.handy
-    llm-agents.packages.x86_64-linux.opencode
-    llm-agents.packages.x86_64-linux.pi
+    llm-agents.packages.${pkgs.system}.claude-code
+    llm-agents.packages.${pkgs.system}.handy
+    llm-agents.packages.${pkgs.system}.opencode
+    llm-agents.packages.${pkgs.system}.pi
     localsend
     lshw
     mkpasswd

@@ -1,10 +1,14 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
-  imports =
-    [
-      ./shodan-hw-cfg.nix
-    ];
+  imports = [
+    ./shodan-hw-cfg.nix
+  ];
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
@@ -12,12 +16,12 @@
   boot.loader.efi.canTouchEfiVariables = false;
 
   hardware.graphics = {
-    enable = true;              # already true implicitly (COSMIC pulls it), but be explicit
-    enable32Bit = true;         # you have this — keep it, the game is 32-bit
+    enable = true; # already true implicitly (COSMIC pulls it), but be explicit
+    enable32Bit = true; # you have this — keep it, the game is 32-bit
     extraPackages = with pkgs; [
-      intel-media-driver        # Intel VA-API (iHD)
-      vpl-gpu-rt                # Intel oneVPL GPU runtime
-      libvdpau-va-gl            # VDPAU over VA-API
+      intel-media-driver # Intel VA-API (iHD)
+      vpl-gpu-rt # Intel oneVPL GPU runtime
+      libvdpau-va-gl # VDPAU over VA-API
     ];
   };
 
@@ -103,7 +107,11 @@
   users.users.st4nson = {
     shell = pkgs.zsh;
     isNormalUser = true;
-    extraGroups = [ "wheel" "docker" "libvirtd" ];
+    extraGroups = [
+      "wheel"
+      "docker"
+      "libvirtd"
+    ];
   };
 
   programs.zsh.enable = true;
@@ -113,6 +121,7 @@
   environment.systemPackages = with pkgs; [
     dnsmasq
     git
+    libnotify
     mesa-demos
     tailscale
     vim
@@ -147,7 +156,10 @@
   virtualisation.docker = {
     enable = true;
     daemon.settings = {
-      dns = [ "1.1.1.1" "8.8.8.8" ];
+      dns = [
+        "1.1.1.1"
+        "8.8.8.8"
+      ];
       log-driver = "journald";
       storage-driver = "overlay2";
     };
@@ -160,7 +172,10 @@
 
   virtualisation.libvirtd.enable = true;
   programs.virt-manager.enable = true;
-  networking.firewall.trustedInterfaces = [ "docker0" "virbr0" ];
+  networking.firewall.trustedInterfaces = [
+    "docker0"
+    "virbr0"
+  ];
 
   # This option defines the first version of NixOS you have installed on this particular machine,
   # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
