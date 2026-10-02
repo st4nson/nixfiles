@@ -13,10 +13,10 @@
     heroic
     keepassxc
     libreoffice
-    llm-agents.packages.${pkgs.system}.claude-code
-    llm-agents.packages.${pkgs.system}.handy
-    llm-agents.packages.${pkgs.system}.opencode
-    llm-agents.packages.${pkgs.system}.pi
+    llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
+    llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.handy
+    llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode
+    llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
     localsend
     lshw
     mkpasswd
