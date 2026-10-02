@@ -15,8 +15,6 @@
     homeDirectory = "/Users/st4nson";
   };
 
-  nixpkgs.config.allowUnfree = true;
-
   home-manager.useGlobalPkgs = true;
   home-manager.useUserPackages = true;
 

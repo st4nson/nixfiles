@@ -1,5 +1,6 @@
 { ... }:
 let
+  # Keep in sync with flake.nix's nixConfig.
   substituters = [
     "https://cache.soopy.moe"
     "https://cache.numtide.com"

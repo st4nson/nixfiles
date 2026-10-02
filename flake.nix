@@ -2,6 +2,8 @@
   description = "st4nson's nix configuration";
 
   nixConfig = {
+    # Keep in sync with nix/substituter.nix. nixConfig values must be literals,
+    # so this cannot reference a shared file.
     extra-substituters = [
       "https://cache.soopy.moe"
       "https://cache.numtide.com"
