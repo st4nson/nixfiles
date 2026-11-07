@@ -20,7 +20,12 @@
       set -g default-terminal "$TERM"
       set-option -ga terminal-overrides ",$TERM:Tc"
       set -g mouse on           # mouse support
-      set -g automatic-rename off
+
+      # Window name precedence: an app's OSC title (e.g. OpenCode session) wins
+      # over tmux's default running-command name, which is used until an app
+      # sets a title (pane_title starts as the hostname). An explicit
+      # `prefix ,` rename still overrides both per-window.
+      set -g automatic-rename-format "#{?#{==:#{pane_title},#{host}},#{?pane_in_mode,[tmux],#{pane_current_command}},#{pane_title}}"
 
       # stop confusion while spliting windows
       bind | split-window -h
@@ -54,6 +59,10 @@
         plugin = tmuxPlugins.catppuccin;
         extraConfig = ''
           set -g @catppuccin_flavour 'macchiato' # or frappe, macchiato, mocha
+          # Show the window name, not the pane title (catppuccin defaults to #T,
+          # which apps hijack via OSC title sequences), so manual renames stick.
+          set -g @catppuccin_window_text " #W"
+          set -g @catppuccin_window_current_text " #W"
         '';
       }
       tmuxPlugins.prefix-highlight
