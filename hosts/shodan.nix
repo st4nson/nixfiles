@@ -11,9 +11,24 @@
   ];
 
   # Use the systemd-boot EFI boot loader.
-  boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot = {
+    enable = true;
+    # /boot is 300M; cap retained entries so kernel bumps don't fill the ESP.
+    configurationLimit = 5;
+  };
   boot.loader.efi.efiSysMountPoint = "/boot";
   boot.loader.efi.canTouchEfiVariables = false;
+
+  nix = {
+    settings.auto-optimise-store = true;
+    gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 14d";
+      persistent = true;
+      randomizedDelaySec = "45min";
+    };
+  };
 
   hardware.graphics = {
     enable = true; # already true implicitly (COSMIC pulls it), but be explicit
@@ -92,7 +107,7 @@
   services.system76-scheduler.enable = true;
 
   # Enable CUPS to print documents.
-  # services.printing.enable = true;
+  services.printing.enable = true;
 
   # Enable sound.
   # services.pulseaudio.enable = true;
