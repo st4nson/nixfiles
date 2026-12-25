@@ -1,5 +1,5 @@
 -- ============================================================================
--- LSP Configuration
+-- LSP & Treesitter Configuration
 -- ============================================================================
 
 return {
@@ -8,46 +8,53 @@ return {
   -- ============================================================================
   {
     "neovim/nvim-lspconfig",
+    event = { "BufReadPre", "BufNewFile" },
     dependencies = {
       "saghen/blink.cmp",
       "rmagatti/goto-preview",
       "b0o/schemastore.nvim",
     },
     config = function()
-      -- blink.cmp advertises the client-side completion features (snippet
-      -- support, resolve/additionalTextEdits, label details) that servers gate
-      -- their richer responses on. Set explicitly rather than relying on
-      -- blink's `vim.lsp.config('*')` hook, since these configs are merged
-      -- into `lsp_default_config` below.
       local capabilities = require("blink.cmp").get_lsp_capabilities()
 
+      -- Native Neovim 0.12 LSP features
+      vim.lsp.codelens.enable(true)
+      vim.lsp.document_color.enable(true)
+      vim.lsp.linked_editing_range.enable(true)
+
       -- ======================================================================
-      -- LSP Keymaps (set on attach)
+      -- LSP Keymaps & Buffer Capabilities (set on attach)
       -- ======================================================================
-      vim.api.nvim_create_autocmd('LspAttach', {
-        group = vim.api.nvim_create_augroup('UserLspConfig', {}),
+      vim.api.nvim_create_autocmd("LspAttach", {
+        group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
         callback = function(ev)
           local opts = { buffer = ev.buf }
-          local telescope_builtin = require('telescope.builtin')
+          local client = vim.lsp.get_client_by_id(ev.data.client_id)
 
-          -- Buffer local mappings
-          vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
-          vim.keymap.set('n', 'gd', require('goto-preview').goto_preview_definition, opts)
-          vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
-          vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
+          if client and client:supports_method("textDocument/inlayHint", ev.buf) then
+            vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
+          end
+
+          -- Buffer-local mappings (K, grn, gra, grt, grx, gO are native in 0.11/0.12)
+          vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
+          vim.keymap.set("n", "gd", require("goto-preview").goto_preview_definition, opts)
+          vim.keymap.set("n", "gri", function() Snacks.picker.lsp_implementations() end, opts)
+          vim.keymap.set("n", "grr", function() Snacks.picker.lsp_references() end, opts)
           -- Manual signature trigger; auto-popup is handled by noice.nvim on `(` and `,`.
-          -- Bound in normal + insert mode so you can re-summon without leaving insert.
-          vim.keymap.set({ 'n', 'i' }, '<C-k>', vim.lsp.buf.signature_help, opts)
-          vim.keymap.set('n', '<space>D', vim.lsp.buf.type_definition, opts)
-          vim.keymap.set('n', '<space>rn', vim.lsp.buf.rename, opts)
-          vim.keymap.set({ 'n', 'v' }, '<space>ca', vim.lsp.buf.code_action, opts)
-          vim.keymap.set('n', 'gr', telescope_builtin.lsp_references, opts)
-          vim.keymap.set('n', '<space>f', function()
+          vim.keymap.set({ "n", "i" }, "<C-k>", vim.lsp.buf.signature_help, opts)
+          vim.keymap.set("n", "<space>D", vim.lsp.buf.type_definition, opts)
+          vim.keymap.set("n", "<space>rn", vim.lsp.buf.rename, opts)
+          vim.keymap.set({ "n", "v" }, "<space>ca", vim.lsp.buf.code_action, opts)
+          vim.keymap.set("n", "<space>f", function()
             vim.lsp.buf.format({ async = true })
           end, opts)
-          vim.keymap.set('n', '<space>wa', vim.lsp.buf.add_workspace_folder, opts)
-          vim.keymap.set('n', '<space>wr', vim.lsp.buf.remove_workspace_folder, opts)
-          vim.keymap.set('n', '<space>wl', function()
+          vim.keymap.set("n", "<space>ih", function()
+            local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = ev.buf })
+            vim.lsp.inlay_hint.enable(not enabled, { bufnr = ev.buf })
+          end, { buffer = ev.buf, desc = "Toggle LSP inlay hints" })
+          vim.keymap.set("n", "<space>wa", vim.lsp.buf.add_workspace_folder, opts)
+          vim.keymap.set("n", "<space>wr", vim.lsp.buf.remove_workspace_folder, opts)
+          vim.keymap.set("n", "<space>wl", function()
             print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
           end, opts)
         end,
@@ -78,7 +85,8 @@ return {
                 enable = false,
                 url = "",
               },
-              schemas = vim.tbl_extend("force",
+              schemas = vim.tbl_extend(
+                "force",
                 require("schemastore").yaml.schemas(),
                 {
                   -- Bundled k8s schema from yaml-language-server itself.
@@ -100,9 +108,9 @@ return {
           settings = {
             Lua = {
               runtime = { version = "LuaJIT" },
-              diagnostics = { globals = { "vim" } },
+              diagnostics = { globals = { "vim", "Snacks" } },
               workspace = {
-                library = vim.api.nvim_get_runtime_file("", true),
+                library = { vim.env.VIMRUNTIME },
                 checkThirdParty = false,
               },
               telemetry = { enable = false },
@@ -110,15 +118,12 @@ return {
           },
         },
 
-        -- Terraform
+        -- Terraform (terraform-ls reads init_options, not workspace settings)
         terraformls = {
-          settings = {
-            terraformls = {
-              indexing = {
-                -- Ignore .terraform directories to prevent recursive module walking
-                ignorePaths = { ".terraform" },
-                ignoreDirectoryNames = { ".terraform", "examples", "tests" },
-              },
+          init_options = {
+            indexing = {
+              ignorePaths = { ".terraform" },
+              ignoreDirectoryNames = { ".terraform", "examples", "tests" },
             },
           },
         },
@@ -126,17 +131,15 @@ return {
         -- TypeScript/JavaScript
         ts_ls = {},
 
-        -- Go
+        -- Go (uses nvim-lspconfig default filetypes: go, gomod, gowork, gotmpl)
         gopls = {
-          filetypes = { 'go', 'gomod', 'gohtmltmpl', 'gotexttmpl' },
-          cmd = { 'gopls', '--remote=auto' },
+          cmd = { "gopls", "--remote=auto" },
           flags = {
             allow_incremental_sync = true,
             debounce_text_changes = 500,
           },
           settings = {
             gopls = {
-              -- Directory filters to exclude from workspace scanning
               directoryFilters = {
                 "-**/.git",
                 "-**/.testenv",
@@ -150,28 +153,34 @@ return {
               },
               codelenses = {
                 generate = true,
-                gc_details = false,  -- Disable for performance
+                gc_details = false,
                 test = true,
                 tidy = true,
+              },
+              hints = {
+                assignVariableTypes = true,
+                compositeLiteralFields = true,
+                compositeLiteralTypes = true,
+                constantValues = true,
+                functionTypeParameters = true,
+                parameterNames = true,
+                rangeVariableTypes = true,
               },
               usePlaceholders = true,
               completeUnimported = true,
               staticcheck = true,
-              matcher = 'fuzzy',
-              diagnosticsDelay = '500ms',
-              symbolMatcher = 'fuzzy',
+              matcher = "fuzzy",
+              diagnosticsDelay = "500ms",
+              symbolMatcher = "fuzzy",
               gofumpt = false,
-              buildFlags = { '-tags', 'lint' },
-              -- Memory optimization
-              memoryMode = 'DegradeClosed',
+              buildFlags = { "-tags", "lint" },
             },
           },
         },
       }
 
-      -- Setup all LSP servers
       for server, config in pairs(servers) do
-        vim.lsp.config(server, vim.tbl_deep_extend('force', lsp_default_config, config))
+        vim.lsp.config(server, vim.tbl_deep_extend("force", lsp_default_config, config))
         vim.lsp.enable(server)
       end
     end,
@@ -183,7 +192,11 @@ return {
   {
     "rmagatti/goto-preview",
     config = function()
-      require('goto-preview').setup({})
+      require("goto-preview").setup({
+        references = {
+          provider = "snacks",
+        },
+      })
     end,
   },
 
@@ -192,41 +205,42 @@ return {
   -- ============================================================================
   {
     "nvim-treesitter/nvim-treesitter",
+    branch = "main",
     lazy = false,
     build = ":TSUpdate",
     config = function()
       require("nvim-treesitter").install({
-          "bash",
-          "css",
-          "diff",
-          "dockerfile",
-          "gitcommit",
-          "gitignore",
-          "go",
-          "gomod",
-          "gosum",
-          "gowork",
-          "hcl",
-          "html",
-          "javascript",
-          "json",
-          "jsonc",
-          "lua",
-          "markdown",
-          "markdown_inline",
-          "nix",
-          "query",
-          "regex",
-          "terraform",
-          "tsx",
-          "typescript",
-          "vim",
-          "vimdoc",
-          "yaml",
+        "bash",
+        "css",
+        "diff",
+        "dockerfile",
+        "gitcommit",
+        "gitignore",
+        "go",
+        "gomod",
+        "gosum",
+        "gowork",
+        "hcl",
+        "html",
+        "javascript",
+        "json",
+        "lua",
+        "markdown",
+        "markdown_inline",
+        "nix",
+        "query",
+        "regex",
+        "terraform",
+        "tsx",
+        "typescript",
+        "vim",
+        "vimdoc",
+        "yaml",
       })
     end,
   },
+
   {
-      "towolf/vim-helm"
-  }
+    "towolf/vim-helm",
+  },
 }

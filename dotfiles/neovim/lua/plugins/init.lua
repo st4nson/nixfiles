@@ -1,18 +1,41 @@
 -- ============================================================================
--- Plugin Specifications
--- This file defines all plugins to be loaded by lazy.nvim
+-- Core Foundation Plugins
 -- ============================================================================
 
 return {
   -- ==========================================================================
-  -- Core Dependencies
+  -- Snacks.nvim: Unified picker, terminal, bufdelete, notifier, and input UI
+  -- Replaces telescope.nvim, telescope-ui-select, vim-floaterm, vim-bufkill,
+  -- and nvim-notify.
   -- ==========================================================================
-  "nvim-lua/plenary.nvim",
-  "MunifTanjim/nui.nvim",
-  "rcarriga/nvim-notify",
-
-  -- ==========================================================================
-  -- Language Support
-  -- ==========================================================================
-  "LnL7/vim-nix",
+  {
+    "folke/snacks.nvim",
+    priority = 1000,
+    lazy = false,
+    ---@type snacks.Config
+    opts = {
+      bufdelete = { enabled = true },
+      input = { enabled = true },
+      notifier = { enabled = true },
+      picker = {
+        enabled = true,
+        ui_select = true,
+        sources = {
+          files = {
+            follow = true,
+          },
+          buffers = {
+            win = {
+              input = {
+                keys = {
+                  ["<c-d>"] = { "bufdelete", mode = { "n", "i" } },
+                },
+              },
+            },
+          },
+        },
+      },
+      terminal = { enabled = true },
+    },
+  },
 }

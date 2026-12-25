@@ -1,38 +1,13 @@
 -- ============================================================================
 -- Go Development Plugins
+-- Note: Formatting, organizeImports, codelens, and inlay hints are handled
+-- natively via gopls (see lua/plugins/lsp.lua and lua/config/autocmds.lua).
 -- ============================================================================
 
 return {
   -- ============================================================================
-  -- Go.nvim: Go development plugin
-  -- ============================================================================
-  {
-    "ray-x/go.nvim",
-    dependencies = {
-      "ray-x/guihua.lua",
-      "neovim/nvim-lspconfig",
-      "nvim-treesitter/nvim-treesitter",
-    },
-    config = function()
-      -- lsp_codelens disabled: go.nvim master assumes Neovim 0.12+
-      -- (vim.lsp.codelens.enable). Re-enable once we upgrade.
-      require('go').setup({ lsp_codelens = false })
-    end,
-    event = { "CmdlineEnter" },
-    ft = { "go", "gomod" },
-  },
-
-  -- ============================================================================
-  -- Guihua: GUI library for go.nvim
-  -- ============================================================================
-  {
-    "ray-x/guihua.lua",
-    build = "cd lua/fzy && make",
-  },
-
-  -- ============================================================================
   -- DAP: Debug Adapter Protocol (Go + general)
-  -- Requires `delve` on PATH (install via `go install github.com/go-delve/delve/cmd/dlv@latest`)
+  -- `delve` is managed declaratively via Nix (home/programs/go.nix).
   -- ============================================================================
   {
     "mfussenegger/nvim-dap",

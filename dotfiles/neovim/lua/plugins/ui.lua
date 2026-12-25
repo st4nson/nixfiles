@@ -5,6 +5,7 @@
 return {
   -- ============================================================================
   -- Colorscheme: Catppuccin
+  -- auto_integrations = true and blink_cmp = { style = "bordered" } are defaults
   -- ============================================================================
   {
     "catppuccin/nvim",
@@ -32,16 +33,8 @@ return {
           types = {},
           operators = {},
         },
-        integrations = {
-          blink_cmp = true,
-          gitsigns = true,
-          nvimtree = true,
-          telescope = true,
-          vimwiki = true,
-        },
       })
 
-      -- Set colorscheme
       vim.cmd("colorscheme catppuccin-macchiato")
     end,
   },
@@ -53,9 +46,20 @@ return {
     "nvim-lualine/lualine.nvim",
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
-      require('lualine').setup({
+      require("lualine").setup({
         options = {
-          theme = 'catppuccin-macchiato'
+          theme = "catppuccin-macchiato",
+        },
+        sections = {
+          lualine_z = {
+            "location",
+            {
+              function()
+                local ok, oc = pcall(require, "opencode")
+                return ok and oc.statusline() or ""
+              end,
+            },
+          },
         },
       })
     end,
@@ -71,7 +75,7 @@ return {
       require("bufferline").setup({
         options = {
           diagnostics = "nvim_lsp",
-        }
+        },
       })
     end,
   },
@@ -82,37 +86,36 @@ return {
   {
     "nvim-tree/nvim-web-devicons",
     config = function()
-      require('nvim-web-devicons').setup({
+      require("nvim-web-devicons").setup({
         default = true,
       })
     end,
   },
 
   -- ============================================================================
-  -- Colorizer
+  -- Colorizer (actively maintained fork; replaces unmaintained norcalli fork)
+  -- Works alongside Neovim 0.12's native vim.lsp.document_color for non-LSP files
   -- ============================================================================
   {
-    "norcalli/nvim-colorizer.lua",
-    config = function()
-      require('colorizer').setup()
-    end,
+    "catgoose/nvim-colorizer.lua",
+    event = "BufReadPre",
+    opts = {},
   },
 
   -- ============================================================================
   -- Noice: Better UI for messages, cmdline and popupmenu
+  -- Uses snacks.notifier backend automatically (no nvim-notify needed).
   -- ============================================================================
   {
     "folke/noice.nvim",
     dependencies = {
       "MunifTanjim/nui.nvim",
-      "rcarriga/nvim-notify",
     },
     config = function()
       require("noice").setup({
         lsp = {
           override = {
             ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
-            ["vim.lsp.util.stylize_markdown"] = true,
           },
         },
         presets = {
@@ -135,8 +138,10 @@ return {
             view = "mini",
             filter = {
               event = "msg_show",
-              kind = "",
-              find = "zapisano", -- Polish for "saved"
+              any = {
+                { kind = "progress", find = "written" },
+                { kind = "", find = "written" },
+              },
             },
           },
         },

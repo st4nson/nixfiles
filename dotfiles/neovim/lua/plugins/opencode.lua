@@ -1,33 +1,28 @@
 -- ============================================================================
---
--- OpenCode AI Assistant Integration
+-- OpenCode v2 AI Assistant Integration
 -- ============================================================================
 
 return {
-  -- ============================================================================
-  -- Snacks.nvim: UI components for opencode
-  -- ============================================================================
-  {
-    "folke/snacks.nvim",
-    opts = {
-      input = {},
-      picker = {},
-      terminal = {},
-    },
-  },
-
-  -- ============================================================================
-  -- OpenCode.nvim: AI assistant integration
-  -- ============================================================================
   {
     "NickvanDyke/opencode.nvim",
-    dependencies = {
-      "folke/snacks.nvim",
-    },
+    lazy = false,
+    init = function()
+      -- Required for buffer auto-reload when OpenCode edits files on disk
+      vim.o.autoread = true
+
+      ---@type opencode.Opts
+      vim.g.opencode_opts = {
+        reload = {
+          enabled = true,
+        },
+        quickfix = {
+          enabled = true,
+          open = "first",
+        },
+      }
+    end,
     config = function()
-      -- Shared command + window opts so `server.start` and the toggle keymap
-      -- act on the same snacks.terminal instance.
-      local opencode_cmd = "opencode --port"
+      local opencode_cmd = "opencode2"
       ---@type snacks.terminal.Opts
       local snacks_terminal_opts = {
         win = {
@@ -36,31 +31,26 @@ return {
         },
       }
 
-      ---@type opencode.Opts
-      vim.g.opencode_opts = {
-        server = {
-          start = function()
-            require("snacks.terminal").open(opencode_cmd, snacks_terminal_opts)
-          end,
-        },
-      }
+      -- Toggle OpenCode side terminal
+      vim.keymap.set("n", "<leader>co", function()
+        Snacks.terminal.toggle(opencode_cmd, snacks_terminal_opts)
+      end, { desc = "Toggle opencode2" })
 
-      -- Required for buffer auto-reload on edits
-      vim.o.autoread = true
+      -- Mention operators (motion / visual selection / current line / current file)
+      vim.keymap.set({ "n", "x" }, "go", function()
+        return require("opencode").operator()
+      end, { desc = "Mention motion/selection to OpenCode", expr = true })
 
-      -- Keymaps
-      vim.keymap.set({ "n", "x" }, "<leader>a", function() require("opencode").ask("@this: ", { submit = true }) end, { desc = "Ask opencode" })
-      vim.keymap.set({ "n", "x" }, "<leader>x", function() require("opencode").select() end, { desc = "Execute opencode action" })
-      vim.keymap.set("n", "<leader>co", function() require("snacks.terminal").toggle(opencode_cmd, snacks_terminal_opts) end, { desc = "Toggle opencode" })
+      vim.keymap.set("n", "goo", function()
+        return require("opencode").operator() .. "_"
+      end, { desc = "Mention current line to OpenCode", expr = true })
 
-      -- Operator mappings for adding ranges to opencode
-      vim.keymap.set({ "n", "x" }, "go", function() return require("opencode").operator("@this ") end, { desc = "Add range to opencode", expr = true })
-      vim.keymap.set("n", "goo", function() return require("opencode").operator("@this ") .. "_" end, { desc = "Add line to opencode", expr = true })
-
-      -- Scroll opencode
-      vim.keymap.set("n", "<S-C-u>", function() require("opencode").command("session.half.page.up") end, { desc = "Scroll opencode up" })
-      vim.keymap.set("n", "<S-C-d>", function() require("opencode").command("session.half.page.down") end, { desc = "Scroll opencode down" })
-
+      vim.keymap.set("n", "<leader>go", function()
+        local path = vim.api.nvim_buf_get_name(0)
+        if path ~= "" then
+          require("opencode").mention(path)
+        end
+      end, { desc = "Mention current file to OpenCode" })
     end,
   },
 }
