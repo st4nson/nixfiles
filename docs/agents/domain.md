@@ -18,7 +18,7 @@ Single-context repo (this repo):
 /
 ├── CONTEXT.md
 ├── docs/adr/
-└── hosts/ home/ darwin/ dotfiles/
+└── hosts/ home/ dotfiles/
 ```
 
 Multi-context repo (presence of `CONTEXT-MAP.md` at the root):

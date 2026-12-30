@@ -55,11 +55,9 @@ DevOps/cloud/k8s, `utilities.nix` for general CLI). Gate per-platform with
 
 **New host:**
 
-1. Copy `hosts/work.nix` (darwin), `hosts/linux.nix` (HM), or
-   `hosts/shodan.nix` (NixOS)
-2. Fill in `userConfig` (and `hostConfig`/system for darwin)
+1. Copy `hosts/linux.nix` (HM) or `hosts/shodan.nix` (NixOS)
+2. Fill in `userConfig` (for HM hosts)
 3. Wire in `flake.nix`:
-   - darwin: `darwinConfigurations.<name> = darwin.lib.darwinSystem { ... }`
    - HM: `homeConfigurations."<user>@<host>" = home-manager.lib.homeManagerConfiguration { ... }`
    - NixOS: `nixosConfigurations.<name> = nixpkgs.lib.nixosSystem { ... }`
 

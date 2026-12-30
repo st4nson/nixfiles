@@ -5,7 +5,7 @@ drift to synonyms.
 
 ## Host
 
-A named machine output in `flake.nix` (`work`, `st4nson@linux`, `shodan`).
+A named machine output in `flake.nix` (`st4nson@linux`, `shodan`).
 Each host is described by a self-contained file under `hosts/` and is the
 single source of truth for that machine's identity and feature opt-ins.
 
