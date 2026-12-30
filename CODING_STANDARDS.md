@@ -19,7 +19,7 @@ Host identity is read as `config.userConfig`, declared in
 - Multi-line attribute sets for >1 item; single-line OK for 1
 - `inherit` for pass-through: `inherit (lib) optionalString;`
 - Imports: relative paths within the same subtree
-- Conditional config: `lib.mkIf pkgs.stdenv.is{Darwin,Linux}`
+- Conditional config: `lib.mkIf pkgs.stdenv.hostPlatform.is{Darwin,Linux}`
 
 ## Package lists
 
@@ -28,9 +28,9 @@ home.packages = with pkgs; [
   # Category
   pkg-a
   pkg-b
-] ++ lib.optionals pkgs.stdenv.isDarwin [
+] ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
   darwin-only-pkg
-] ++ lib.optionals pkgs.stdenv.isLinux [
+] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
   linux-only-pkg
 ];
 ```
@@ -51,7 +51,7 @@ home.packages = with pkgs; [
 **New package** — add to the right bundle in `home/packages/`
 (`development.nix` for languages/build tools/LSPs, `operations.nix` for
 DevOps/cloud/k8s, `utilities.nix` for general CLI). Gate per-platform with
-`lib.optionals pkgs.stdenv.is{Darwin,Linux}`.
+`lib.optionals pkgs.stdenv.hostPlatform.is{Darwin,Linux}`.
 
 **New host:**
 

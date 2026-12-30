@@ -15,14 +15,11 @@
   };
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-    # Pinned to PR #1934 (apple/t2: kernel 7.2; new t2bce stack), which fixes
-    # the stale 6.18.29 patch set that broke the stable channel. Switch back to
-    # github:NixOS/nixos-hardware once merged.
-    nixos-hardware.url = "github:NixOS/nixos-hardware/pull/1934/head";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    nixos-hardware.url = "github:NixOS/nixos-hardware";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -38,7 +35,7 @@
       ...
     }:
     {
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-rfc-style;
+      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
 
       # Each host is described by a self-contained file under ./hosts/.
       # The flake just wires inputs to host descriptions.
@@ -50,7 +47,6 @@
           system = "x86_64-linux";
           config = {
             allowUnfree = true;
-            permittedInsecurePackages = [ "libsoup-2.74.3" ];
           };
         };
         modules = [ ./hosts/linux.nix ];

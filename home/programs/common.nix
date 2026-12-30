@@ -23,17 +23,18 @@
     # Direnv - Environment variable management per directory
     direnv = {
       enable = true;
-      enableZshIntegration = true;  # Integrate with zsh shell
+      enableZshIntegration = true; # Integrate with zsh shell
     };
 
     # FZF - Command-line fuzzy finder
     fzf = {
       enable = true;
-      enableZshIntegration = true;  # Add key bindings and completion to zsh
+      enableZshIntegration = true; # Add key bindings and completion to zsh
+      historyWidget.command = ""; # Atuin owns Ctrl-R
       tmux.enableShellIntegration = true;
 
       defaultOptions = [
-        "--border"  # Show border around fzf window for clarity
+        "--border" # Show border around fzf window for clarity
         # Catppuccin-macchiato theme
         "--color=bg+:#363A4F,bg:#24273A,spinner:#F4DBD6,hl:#ED8796"
         "--color=fg:#CAD3F5,header:#ED8796,info:#C6A0F6,pointer:#F4DBD6"
@@ -44,7 +45,7 @@
     };
 
     atuin = {
-      enable= true;
+      enable = true;
       daemon.enable = pkgs.stdenv.hostPlatform.isLinux;
       enableZshIntegration = true;
       settings = {

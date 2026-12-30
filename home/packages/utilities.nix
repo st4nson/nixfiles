@@ -40,7 +40,7 @@
       ripgrep
       rumdl
       saml2aws
-      silver-searcher
+      silver-searcher-ng
       sqlite
       sshpass
       superfile
@@ -51,7 +51,7 @@
       yq-go
       zip
     ]
-    ++ lib.optionals pkgs.stdenv.isDarwin [
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       terminal-notifier
     ];
 }

@@ -23,7 +23,7 @@ in
 
 {
   home.packages = with pkgs; [
-    citrix_workspace
+    citrix-workspace
     google-chrome
     gparted
     heroic
